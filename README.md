@@ -13,3 +13,4 @@
   ```bash
   pip install -r requirements.txt
   python server.py
+  https://yatai-ramen-jp.onrender.com
