@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深夜屋台ラーメン｜日語 N5 聽讀經營遊戲</title>
+  <style>
+    :root {
+      --bg: #16110e;
+      --panel: #231a15;
+      --card: #2f231c;
+      --accent: #e87a3d;
+      --gold: #f2c14e;
+      --text: #f7efe5;
+      --muted: #b8a696;
+      --ok: #52b788;
+      --bad: #e63946;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #1c1410;
+      border-bottom: 2px solid #3d2c22;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+    .brand ruby rt { font-size: 0.65rem; color: var(--muted); }
+    .stats-bar { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.92rem; }
+    .stat-pill {
+      background: var(--card);
+      padding: 5px 11px;
+      border-radius: 20px;
+      border: 1px solid #473429;
+    }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #594133;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.primary { background: var(--accent); color: #16110e; font-weight: 700; border: none; }
+    button.gold { background: var(--gold); color: #16110e; font-weight: 700; border: none; }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid #3d2c22;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .order-box {
+      background: var(--card);
+      border-left: 4px solid var(--gold);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    .order-jp { font-size: 1.25rem; font-weight: 700; color: var(--gold); margin: 4px 0; }
+    .order-hint { font-size: 0.88rem; color: var(--muted); }
+    canvas {
+      width: 100%;
+      max-height: 290px;
+      background: #120d0a;
+      border-radius: 10px;
+      border: 1px solid #3d2c22;
+    }
+    .bowl-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; align-items: center; }
+    .tag {
+      background: #3d2c22;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+    }
+    .shelf-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      border-bottom: 1px solid #3d2c22;
+      padding-bottom: 6px;
+    }
+    .grid-items {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .ing-card {
+      background: var(--card);
+      border: 1px solid #4a362a;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .ing-card:hover { border-color: var(--gold); background: #382920; }
+    .ing-kana { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .ing-sub { font-size: 0.78rem; color: var(--muted); }
+    .tts-btn {
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      background: #1c1410;
+    }
+    .feedback {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .feedback.ok { display: block; background: rgba(82, 183, 136, 0.2); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: rgba(230, 57, 70, 0.2); color: #ff758f; border: 1px solid var(--bad); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none; justify-content: center; align-items: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid #594133;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal h2 { margin-top: 0; color: var(--gold); }
+    .slot-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #3d2c22; padding: 6px; text-align: left; }
+    .word-of-day {
+      background: #1d1511;
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      🏮 <ruby>深夜屋台<rt>しんややたい</rt></ruby>ラーメン
+      <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">N5 聽讀實戰</span>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">📅 第 <span id="statDay">1</span> 日</div>
+      <div class="stat-pill">💴 資金：<span id="statMoney">500</span> 円</div>
+      <div class="stat-pill">⭐ 評判：<span id="statRep">5</span>/5</div>
+      <div class="stat-pill">🎯 正確率：<span id="statAcc">0%</span> (<span id="statCount">0/0</span>)</div>
+    </div>
+    <div class="toolbar">
+      <button id="btnToggleHint">👁️ 新手提示：開</button>
+      <button id="btnMute">🔊 語音音效：開</button>
+      <button id="btnVocab">📖 單字圖鑑</button>
+      <button id="btnSaveModal">💾 存檔槽位</button>
+      <button id="btnStatsModal">📊 練習紀錄</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 左側：客人點餐與拉麵料理台 -->
+    <section class="panel">
+      <div class="word-of-day">
+        <div>
+          <strong style="color:var(--gold);">📌 本日の仕込み單字：</strong>
+          <span id="wodText">しょうゆ（醤油）－ 醬油</span>
+        </div>
+        <button class="tts-btn" id="btnWodSpeak">🔊 朗讀</button>
+      </div>
+
+      <div class="order-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="customerTitle" style="font-size:0.85rem; color:var(--accent);">👤 客人點餐中...</span>
+          <button class="tts-btn" id="btnReplayOrder">🔊 再聽一次訂單</button>
+        </div>
+        <div class="order-jp" id="orderJp">しょうゆ と たまご を ください！</div>
+        <div class="order-hint" id="orderHint">中文提示：請給我「醬油湯底」和「雞蛋」！</div>
+      </div>
+
+      <canvas id="ramenCanvas" width="560" height="270"></canvas>
+
+      <div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-bottom:4px;">🍜 目前碗裡已加入：</div>
+        <div class="bowl-tags" id="bowlTags"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div style="display:flex; gap:10px;">
+        <button id="btnClearBowl" style="flex:1;">🗑️ 清空重煮</button>
+        <button id="btnServe" class="primary" style="flex:2;">🛎️ 端出拉麵（おまちどうさま！）</button>
+      </div>
+    </section>
+
+    <!-- 右側：日語食材架與屋台升級 -->
+    <section class="panel">
+      <div class="shelf-title">
+        <span>🍲 步驟 1：選擇湯底（スープ）</span>
+        <span style="font-size:0.78rem; color:var(--muted);">點卡片加入／點 🔊 聽發音</span>
+      </div>
+      <div class="grid-items" id="soupGrid"></div>
+
+      <div class="shelf-title" style="margin-top:6px;">
+        <span>🥢 步驟 2：加入配料與飲品（トッピング）</span>
+      </div>
+      <div class="grid-items" id="toppingGrid"></div>
+
+      <div class="shelf-title" style="margin-top:6px;">
+        <span>🏮 屋台升級（學習賺資金強化店面）</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:10px; border-radius:8px;">
+        <div>
+          <div style="font-weight:700;">屋台等級 Lv.<span id="shopLevel">1</span></div>
+          <div style="font-size:0.8rem; color:var(--muted);">每碗基礎收入 +100 円（升級費：<span id="upgradeCost">600</span> 円）</div>
+        </div>
+        <button class="gold" id="btnUpgrade">⬆️ 升級屋台</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 單字圖鑑 Modal -->
+  <div class="modal-backdrop" id="vocabModal">
+    <div class="modal">
+      <h2>📖 屋台日語 N5 單字圖鑑</h2>
+      <p style="font-size:0.85rem; color:var(--muted);">點擊「🔊」可反覆聆聽日語發音，熟悉後可關閉右上角「新手提示」挑戰純聽力！</p>
+      <table>
+        <thead><tr><th>假名</th><th>漢字</th><th>中文</th><th>例句</th><th>發音</th></tr></thead>
+        <tbody id="vocabTableBody"></tbody>
+      </table>
+      <div style="text-align:right; margin-top:12px;">
+        <button onclick="closeModal('vocabModal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三槽位存檔 Modal -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal">
+      <h2>💾 三槽位進度存檔（セーブ・ロード）</h2>
+      <p style="font-size:0.85rem; color:var(--muted);">支援三個獨立存檔槽位，重開瀏覽器進度不遺失。</p>
+      <div id="slotList"></div>
+      <div style="text-align:right; margin-top:12px;">
+        <button onclick="closeModal('saveModal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 練習紀錄 Modal -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal">
+      <h2>📊 私塾式聽讀練習紀錄</h2>
+      <p id="statsSummary" style="font-size:0.9rem;"></p>
+      <button class="gold" id="btnExportCsv">📥 匯出練習紀錄 CSV</button>
+      <table>
+        <thead><tr><th>時間</th><th>題目（日文）</th><th>結果</th></tr></thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+      <div style="text-align:right; margin-top:12px;">
+        <button onclick="closeModal('statsModal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
